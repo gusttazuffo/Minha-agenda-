@@ -9,6 +9,7 @@
     hoje: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
     semana: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
     mes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg>',
+    calendario: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="12" cy="15" r="1" fill="currentColor"/></svg>',
     lembretes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
     extras: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5"/><path d="M12 6.5v11"/></svg>',
     widget: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
@@ -223,6 +224,7 @@
       { id: 'hoje', label: 'Hoje', icon: ICONS.hoje },
       { id: 'semana', label: 'Semana', icon: ICONS.semana },
       { id: 'mes', label: 'Mês', icon: ICONS.mes },
+      { id: 'calendario', label: 'Calendário', icon: ICONS.calendario },
       { id: 'lembretes', label: 'Lembretes', icon: ICONS.lembretes },
       { id: 'extras', label: 'Extras', icon: ICONS.extras, count: pendingExtras }
     ];
@@ -893,6 +895,85 @@
   }
 
   /* ==================== Screen 6: Widget iPhone (Solid #1f1f23) ==================== */
+
+  function renderCalendario() {
+    const today = C.getSaoPauloToday(getRefDate());
+    const year = ui.calYear;
+    const month = ui.calMonth;
+    const firstDateStr = `${year}-${C.pad2(month)}-01`;
+    const firstWeekday = C.getWeekday(firstDateStr);
+    const totalDays = C.getDaysInMonth(year, month);
+
+    const cells = [];
+    for (let i = 0; i < firstWeekday; i++) {
+      cells.push('<div class="w-day"></div>');
+    }
+    for (let d = 1; d <= totalDays; d++) {
+      const ds = `${year}-${C.pad2(month)}-${C.pad2(d)}`;
+      const dots = C.getDotsForDate(ds, state);
+      cells.push(`
+        <button type="button" class="w-day ${ds === today ? 'is-today' : ''}" data-cal-date="${ds}" style="background:none;border:none;cursor:pointer;font:inherit;color:inherit;">
+          <span class="w-num">${d}</span>
+          <span class="w-dots">
+            ${dots.map((k) => `<span class="w-dot" style="background:${C.COLORS[k].main}"></span>`).join('')}
+          </span>
+        </button>
+      `);
+    }
+
+    mainEl.innerHTML = `
+      <div class="stack">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title">Calendário</h1>
+            <p class="view-subtitle">Toque em um dia para abrir aquele dia no Mês</p>
+          </div>
+        </div>
+
+        <section class="calendar-card">
+          <div class="calendar-nav">
+            <button type="button" class="icon-btn" id="btn-cal-prev" aria-label="Mês anterior">${ICONS.chevLeft}</button>
+            <h2 class="calendar-month-label">${esc(C.formatMonthYearPT(year, month))}</h2>
+            <button type="button" class="icon-btn" id="btn-cal-next" aria-label="Próximo mês">${ICONS.chevRight}</button>
+          </div>
+          <div style="display:flex; justify-content:center; padding:8px 0 4px;">
+            <div class="ios-widget size-large">
+              <p class="widget-month-title">${esc(C.MONTHS_PT[month - 1])}</p>
+              <div class="widget-weekdays">
+                ${C.WEEKDAYS_INITIAL_PT.map((w) => `<span>${w}</span>`).join('')}
+              </div>
+              <div class="widget-days">${cells.join('')}</div>
+            </div>
+          </div>
+          <div class="cal-legend">
+            <span><i class="dot dot-plantao"></i>Plantão</span>
+            <span><i class="dot dot-extra"></i>Extra</span>
+            <span><i class="dot dot-folga"></i>Folga (só em dia de plantão)</span>
+            <span><i class="dot dot-compromisso"></i>Compromisso</span>
+            <span><i class="dot dot-feito"></i>Feito</span>
+            <span><i class="dot dot-lembrete"></i>Lembrete</span>
+          </div>
+        </section>
+      </div>
+    `;
+
+    document.getElementById('btn-cal-prev').onclick = () => {
+      if (ui.calMonth === 1) { ui.calMonth = 12; ui.calYear -= 1; }
+      else { ui.calMonth -= 1; }
+      render();
+    };
+    document.getElementById('btn-cal-next').onclick = () => {
+      if (ui.calMonth === 12) { ui.calMonth = 1; ui.calYear += 1; }
+      else { ui.calMonth += 1; }
+      render();
+    };
+    document.querySelectorAll('[data-cal-date]').forEach((btn) => {
+      btn.onclick = () => {
+        ui.selectedDate = btn.dataset.calDate;
+        navigate('mes');
+      };
+    });
+  }
 
   function renderIosCalendarWidget(size) {
     const ref = getWidgetRefDate();
@@ -2002,6 +2083,7 @@
       case 'hoje': renderHoje(); break;
       case 'semana': renderSemana(); break;
       case 'mes': renderMes(); break;
+      case 'calendario': renderCalendario(); break;
       case 'lembretes': renderLembretes(); break;
       case 'extras': renderExtras(); break;
       case 'widget': renderWidget(); break;
