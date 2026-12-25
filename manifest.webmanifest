@@ -1,0 +1,18 @@
+{
+  "name": "Minha Agenda",
+  "short_name": "Minha Agenda",
+  "description": "Agenda pessoal para rotina 12x36, extras, folgas, compromissos e lembretes.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F7F8FC",
+  "theme_color": "#E6F2FA",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

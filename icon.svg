@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" fill="none">
+  <defs>
+    <linearGradient id="pastel" x1="0" y1="0" x2="192" y2="192" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D9F5E8"/>
+      <stop offset="36%" stop-color="#DCEEFF"/>
+      <stop offset="70%" stop-color="#EDE4FA"/>
+      <stop offset="100%" stop-color="#FFEAD8"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="44" fill="url(#pastel)"/>
+  <rect x="34" y="46" width="124" height="110" rx="22" fill="#FFFFFF" fill-opacity="0.92"/>
+  <rect x="34" y="46" width="124" height="30" rx="16" fill="#7E57C2" fill-opacity="0.16"/>
+  <circle cx="68" cy="46" r="7" fill="#1F2430"/>
+  <circle cx="124" cy="46" r="7" fill="#1F2430"/>
+  <circle cx="64" cy="102" r="9" fill="#E53935"/>
+  <circle cx="96" cy="102" r="9" fill="#D9A404"/>
+  <circle cx="128" cy="102" r="9" fill="#90CAF9"/>
+  <circle cx="64" cy="132" r="9" fill="#7E57C2"/>
+  <circle cx="96" cy="132" r="9" fill="#A5D6A7"/>
+  <circle cx="128" cy="132" r="9" fill="#43A047"/>
+</svg>
